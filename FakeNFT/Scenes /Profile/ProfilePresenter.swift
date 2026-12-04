@@ -21,7 +21,26 @@ final class ProfilePresenter: ProfilePresenterProtocol {
     }
     
     func didTapMyNFTs() {
-        view?.navigateToMyNFTs()
+        guard let profile = currentProfile else { return }
+        
+        view?.showLoading()
+        let request = NftsRequest()
+        
+        networkClient.send(request: request, type: [Nft].self) { [weak self] result in
+            guard let self = self else { return }
+            self.view?.hideLoading()
+            
+            switch result {
+            case .success(let allNfts):
+                // Фильтруем все NFT по ID, которые есть в профиле пользователя
+                let myNfts = allNfts.filter { profile.nfts.contains($0.id) }
+                self.view?.navigateToMyNfts(with: myNfts)
+                
+            case .failure(let error):
+                print("ОШИБКА ЗАГРУЗКИ NFT: \(error)")
+                self.view?.showError(message: "Не удалось загрузить список NFT")
+            }
+        }
     }
     
     func didTapFavorites() {
@@ -42,6 +61,7 @@ final class ProfilePresenter: ProfilePresenterProtocol {
         guard let profile = currentProfile else { return }
         view?.showEditScreen(with: profile)
     }
+    
     
     // MARK: - Private Methods
     private func loadProfile() {

@@ -7,68 +7,57 @@ final class TabBarController: UITabBarController {
     override func viewDidLoad() {
         super.viewDidLoad()
         
-        // Настраиваем внешний вид таббара по макету
         setupTabBarAppearance()
         
-        // 1. Вкладка Каталог (заглушка от наставников)
-        let catalogController = TestCatalogViewController(servicesAssembly: servicesAssembly)
-        catalogController.tabBarItem = UITabBarItem(
-            title: "Каталог",
-            image: UIImage(systemName: "person.crop.rectangle.stack.fill"),
-            tag: 0
-        )
-        
-        // 2. Вкладка Корзина (наша заглушка)
-        let cartController = CartViewController()
-        cartController.tabBarItem = UITabBarItem(
-            title: "Корзина",
-            image: UIImage(systemName: "basket.fill"), // В макете корзина
-            tag: 1
-        )
-        
-        // 3. Вкладка Статистика (наша заглушка)
-        let statisticsController = StatisticsViewController()
-        statisticsController.tabBarItem = UITabBarItem(
-            title: "Статистика",
-            image: UIImage(systemName: "flag.2.crossed.fill"), // В макете флажки
-            tag: 2
-        )
-        
-        // 4. Вкладка Профиль (наш готовый экран)
+        // 1. Вкладка Профиль
         let profileController = ProfileAssembly.assemble()
         let profileNavController = UINavigationController(rootViewController: profileController)
         profileNavController.tabBarItem = UITabBarItem(
             title: "Профиль",
-            image: UIImage(systemName: "person.crop.circle.fill"), // В макете человечек
-            tag: 3
+            image: UIImage(named: "TabProfileNoActive")?.withRenderingMode(.alwaysOriginal),
+            selectedImage: UIImage(named: "TabProfileActive")?.withRenderingMode(.alwaysOriginal)
+        )
+        
+        // 2. Вкладка Каталог
+        let catalogController = TestCatalogViewController(servicesAssembly: servicesAssembly)
+        catalogController.tabBarItem = UITabBarItem(
+            title: "Каталог",
+            image: UIImage(named: "TabCatalogNoActive")?.withRenderingMode(.alwaysOriginal),
+            selectedImage: UIImage(named: "TabCatalogActive")?.withRenderingMode(.alwaysOriginal)
+        )
+        
+        // 3. Вкладка Корзина
+        let cartController = CartViewController()
+        cartController.tabBarItem = UITabBarItem(
+            title: "Корзина",
+            image: UIImage(named: "TabBasketNoActive")?.withRenderingMode(.alwaysOriginal),
+            selectedImage: UIImage(named: "TabBasketActive")?.withRenderingMode(.alwaysOriginal)
+        )
+        
+        // 4. Вкладка Статистика
+        let statisticsController = StatisticsViewController()
+        statisticsController.tabBarItem = UITabBarItem(
+            title: "Статистика",
+            image: UIImage(named: "TabStatsNoActive")?.withRenderingMode(.alwaysOriginal),
+            selectedImage: UIImage(named: "TabStatsActive")?.withRenderingMode(.alwaysOriginal)
         )
 
-        // Добавляем все 4 вкладки
         viewControllers = [profileNavController, catalogController, cartController, statisticsController]
-        
-        // Делаем вкладку Профиль активной при запуске
         selectedIndex = 0
     }
     
     private func setupTabBarAppearance() {
-        // Цвета из макета
-        let activeColor = UIColor(red: 10/255, green: 132/255, blue: 255/255, alpha: 1.0)
-        let inactiveColor = UIColor(named: "YPBlack") ?? .black
-        
-        // Создаем объект для настройки внешнего вида
         let appearance = UITabBarAppearance()
         appearance.configureWithOpaqueBackground()
         appearance.backgroundColor = .systemBackground
         
-        // Настраиваем цвета для неактивных элементов (Normal)
-        appearance.stackedLayoutAppearance.normal.iconColor = inactiveColor
-        appearance.stackedLayoutAppearance.normal.titleTextAttributes = [.foregroundColor: inactiveColor]
+        // Текст активной/неактивной вкладки (иконки теперь свои)
+        let activeColor = UIColor(red: 10/255, green: 132/255, blue: 255/255, alpha: 1.0)
+        let inactiveColor = UIColor(named: "YPBlack") ?? .black
         
-        // Настраиваем цвета для активных элементов (Selected)
-        appearance.stackedLayoutAppearance.selected.iconColor = activeColor
+        appearance.stackedLayoutAppearance.normal.titleTextAttributes = [.foregroundColor: inactiveColor]
         appearance.stackedLayoutAppearance.selected.titleTextAttributes = [.foregroundColor: activeColor]
         
-        // Применяем настройки к таббару
         tabBar.standardAppearance = appearance
         if #available(iOS 15.0, *) {
             tabBar.scrollEdgeAppearance = appearance

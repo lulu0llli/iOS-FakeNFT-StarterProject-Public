@@ -44,11 +44,9 @@ final class ProfileViewController: UIViewController, ProfileViewProtocol {
     }
     
     private func setupNavigationBar() {
-        let config = UIImage.SymbolConfiguration(pointSize: 24, weight: .regular)
-        let editImage = UIImage(systemName: "square.and.pencil", withConfiguration: config)
-        
+
         let editButton = UIBarButtonItem(
-            image: editImage,
+            image: UIImage(named: "EditProfileIcon")?.withRenderingMode(.alwaysTemplate),
             style: .plain,
             target: self,
             action: #selector(didTapEditButton)
@@ -123,8 +121,14 @@ final class ProfileViewController: UIViewController, ProfileViewProtocol {
         navigationController?.pushViewController(editVC, animated: true)
     }
     
-    func navigateToMyNFTs() {
-        let myNFTVC = MyNFTViewController()
+    func navigateToMyNfts(with nfts: [Nft]) {
+        let mockNfts = [
+            Nft(id: "1", name: "Lilo", images: [URL(string: "https://picsum.photos/200")!], rating: 3, price: 1.78, author: "John Doe"),
+            Nft(id: "2", name: "Spring", images: [URL(string: "https://picsum.photos/201")!], rating: 5, price: 0.8, author: "Jane Doe"),
+            Nft(id: "3", name: "April", images: [URL(string: "https://picsum.photos/202")!], rating: 4, price: 2.5, author: "Alice Smith")
+        ]
+        
+        let myNFTVC = MyNFTAssembly.assemble(with: mockNfts)
         myNFTVC.hidesBottomBarWhenPushed = true
         navigationController?.pushViewController(myNFTVC, animated: true)
     }

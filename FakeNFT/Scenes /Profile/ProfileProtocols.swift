@@ -6,9 +6,10 @@ protocol ProfileViewProtocol: AnyObject {
     func hideLoading()
     func showProfile(_ profile: Profile)
     func showError(message: String)
-    func navigateToMyNFTs()
+    func navigateToMyNfts(with nfts: [Nft])
     func navigateToFavorites()
     func showEditScreen(with profile: Profile)
+    
 }
 
 // То, что View может сказать Presenter
