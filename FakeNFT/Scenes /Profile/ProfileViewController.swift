@@ -134,7 +134,13 @@ final class ProfileViewController: UIViewController, ProfileViewProtocol {
     }
     
     func navigateToFavorites() {
-        let favoritesVC = FavoriteNFTViewController()
+        // Моки для проверки верстки
+        let mockFavorites = [
+            Nft(id: "1", name: "Archie", images: [URL(string: "https://picsum.photos/id/1025/200")!], rating: 4, price: 1.78, author: "John Doe"),
+            Nft(id: "2", name: "Bella", images: [URL(string: "https://picsum.photos/id/1062/200")!], rating: 5, price: 0.8, author: "Jane Doe")
+        ]
+        
+        let favoritesVC = FavoriteNFTAssembly.assemble(with: mockFavorites)
         favoritesVC.hidesBottomBarWhenPushed = true
         navigationController?.pushViewController(favoritesVC, animated: true)
     }

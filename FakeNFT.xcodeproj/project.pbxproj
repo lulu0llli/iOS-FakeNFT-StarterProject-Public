@@ -50,6 +50,11 @@
 		66FD1CE630A4BC22003E2B07 /* DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66FD1CE530A4BC22003E2B07 /* DesignSystem.swift */; };
 		66FD1CF830BEFA49003E2B07 /* ProfileNftsRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66FD1CF730BEFA49003E2B07 /* ProfileNftsRequest.swift */; };
 		66FD1D0430BF0FC0003E2B07 /* NftsRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66FD1D0330BF0FC0003E2B07 /* NftsRequest.swift */; };
+		66FD1D1F30C6FEE0003E2B07 /* FavoriteNFTProtocols.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66FD1D1E30C6FEE0003E2B07 /* FavoriteNFTProtocols.swift */; };
+		66FD1D2130C6FEF6003E2B07 /* FavoriteNFTPresenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66FD1D2030C6FEF6003E2B07 /* FavoriteNFTPresenter.swift */; };
+		66FD1D2330C6FF0C003E2B07 /* FavoriteNFTAssembly.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66FD1D2230C6FF0C003E2B07 /* FavoriteNFTAssembly.swift */; };
+		66FD1D2530C6FF2E003E2B07 /* FavoriteNFTCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66FD1D2430C6FF2E003E2B07 /* FavoriteNFTCell.swift */; };
+		66FD1D2730C6FF59003E2B07 /* FavoriteNFTViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66FD1D2630C6FF59003E2B07 /* FavoriteNFTViewController.swift */; };
 		E19CD5AB2A98B56600CA39A5 /* NftImageCollectionViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = E19CD5AA2A98B56600CA39A5 /* NftImageCollectionViewCell.swift */; };
 		E1A1B9DA2AA01CE400C3AFBC /* TabBarController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1A1B9D92AA01CE400C3AFBC /* TabBarController.swift */; };
 		E1CD40DC2A96BECC00BE7FE8 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = E1CD40DB2A96BECC00BE7FE8 /* Localizable.strings */; };
@@ -118,6 +123,11 @@
 		66FD1CE530A4BC22003E2B07 /* DesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystem.swift; sourceTree = "<group>"; };
 		66FD1CF730BEFA49003E2B07 /* ProfileNftsRequest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileNftsRequest.swift; sourceTree = "<group>"; };
 		66FD1D0330BF0FC0003E2B07 /* NftsRequest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NftsRequest.swift; sourceTree = "<group>"; };
+		66FD1D1E30C6FEE0003E2B07 /* FavoriteNFTProtocols.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoriteNFTProtocols.swift; sourceTree = "<group>"; };
+		66FD1D2030C6FEF6003E2B07 /* FavoriteNFTPresenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoriteNFTPresenter.swift; sourceTree = "<group>"; };
+		66FD1D2230C6FF0C003E2B07 /* FavoriteNFTAssembly.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoriteNFTAssembly.swift; sourceTree = "<group>"; };
+		66FD1D2430C6FF2E003E2B07 /* FavoriteNFTCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoriteNFTCell.swift; sourceTree = "<group>"; };
+		66FD1D2630C6FF59003E2B07 /* FavoriteNFTViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoriteNFTViewController.swift; sourceTree = "<group>"; };
 		E19CD5AA2A98B56600CA39A5 /* NftImageCollectionViewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NftImageCollectionViewCell.swift; sourceTree = "<group>"; };
 		E1A1B9D92AA01CE400C3AFBC /* TabBarController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabBarController.swift; sourceTree = "<group>"; };
 		E1CD40D82A96BE7D00BE7FE8 /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/Main.strings; sourceTree = "<group>"; };
@@ -288,6 +298,7 @@
 		3F6806C729CBBC5B00B4F915 /* Scenes  */ = {
 			isa = PBXGroup;
 			children = (
+				66FD1D1D30C6FEC9003E2B07 /* FavoriteNFT */,
 				66625EC9308A5D1E00FA72A6 /* Profile */,
 				E1A1B9D82AA01C9700C3AFBC /* TabBarController */,
 				0CF2C2D92A783C1600FDC837 /* Common */,
@@ -365,6 +376,18 @@
 				66625EBF308A4DE700FA72A6 /* Profile.swift */,
 			);
 			path = Profile;
+			sourceTree = "<group>";
+		};
+		66FD1D1D30C6FEC9003E2B07 /* FavoriteNFT */ = {
+			isa = PBXGroup;
+			children = (
+				66FD1D1E30C6FEE0003E2B07 /* FavoriteNFTProtocols.swift */,
+				66FD1D2030C6FEF6003E2B07 /* FavoriteNFTPresenter.swift */,
+				66FD1D2230C6FF0C003E2B07 /* FavoriteNFTAssembly.swift */,
+				66FD1D2430C6FF2E003E2B07 /* FavoriteNFTCell.swift */,
+				66FD1D2630C6FF59003E2B07 /* FavoriteNFTViewController.swift */,
+			);
+			path = FavoriteNFT;
 			sourceTree = "<group>";
 		};
 		E19CD5A92A98B55900CA39A5 /* Cell */ = {
@@ -565,8 +588,13 @@
 				3FC8C39129D2453B0081F015 /* ExamplePutRequest.swift in Sources */,
 				0CFCB7462A78064B0009A829 /* NftDetailCellModel.swift in Sources */,
 				0CFCB74B2A780EA80009A829 /* UIView+Constraints.swift in Sources */,
+				66FD1D2330C6FF0C003E2B07 /* FavoriteNFTAssembly.swift in Sources */,
+				66FD1D1F30C6FEE0003E2B07 /* FavoriteNFTProtocols.swift in Sources */,
 				3F6806D729CBC50A00B4F915 /* CellsReusingUtils.swift in Sources */,
+				66FD1D2530C6FF2E003E2B07 /* FavoriteNFTCell.swift in Sources */,
+				66FD1D2130C6FEF6003E2B07 /* FavoriteNFTPresenter.swift in Sources */,
 				0C79EE612A76DCD600EE90EA /* NftByIdRequest.swift in Sources */,
+				66FD1D2730C6FF59003E2B07 /* FavoriteNFTViewController.swift in Sources */,
 				E19CD5AB2A98B56600CA39A5 /* NftImageCollectionViewCell.swift in Sources */,
 				66625EC0308A4DE700FA72A6 /* Profile.swift in Sources */,
 				0CF2C2E12A784C7000FDC837 /* LinePageControl.swift in Sources */,

@@ -1,5 +1,17 @@
 import UIKit
 
+enum NftSortType: Int, CaseIterable {
+    case byPrice, byRating, byName
+    
+    var title: String {
+        switch self {
+        case .byPrice: return "По цене"
+        case .byRating: return "По рейтингу"
+        case .byName: return "По названию"
+        }
+    }
+}
+
 final class MyNFTViewController: UIViewController, MyNFTViewProtocol {
     
     private let presenter: MyNFTPresenterProtocol
@@ -100,7 +112,42 @@ final class MyNFTViewController: UIViewController, MyNFTViewProtocol {
     }
     
     @objc private func didTapSort() {
-        print("Нажата кнопка сортировки")
+        let alert = UIAlertController(title: "Сортировка", message: nil, preferredStyle: .actionSheet)
+        
+        for sortType in NftSortType.allCases {
+            let action = UIAlertAction(title: sortType.title, style: .default) { [weak self] _ in
+                self?.applySorting(type: sortType)
+            }
+            alert.addAction(action)
+        }
+        
+        alert.addAction(UIAlertAction(title: "Отмена", style: .cancel))
+        
+        // Для iPad (чтобы не крашилось)
+        if let popover = alert.popoverPresentationController {
+            popover.barButtonItem = navigationItem.rightBarButtonItem
+        }
+        
+        present(alert, animated: true)
+    }
+    
+    private func applySorting(type: NftSortType) {
+        switch type {
+        case .byPrice:
+            // По убыванию цены
+            nfts.sort { $0.price > $1.price }
+        case .byRating:
+            // По убыванию рейтинга
+            nfts.sort { $0.rating > $1.rating }
+        case .byName:
+            // По алфавиту (по возрастанию)
+            nfts.sort { $0.name < $1.name }
+        }
+        
+        // Сохраняем выбранную сортировку (по желанию, можно добавить UserDefaults)
+        
+        // Обновляем таблицу
+        tableView.reloadData()
     }
     
     private func setupUI() {
