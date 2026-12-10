@@ -1,16 +1,15 @@
-import Foundation
-
 final class MyNFTPresenter: MyNFTPresenterProtocol {
-    
     weak var view: MyNFTViewProtocol?
     private let nfts: [Nft]
+    private let likes: [String]
     
-    init(nfts: [Nft]) {
+    init(nfts: [Nft], likes: [String]) {
         self.nfts = nfts
+        self.likes = likes
     }
     
     func viewDidLoad() {
-        view?.hideLoading() // Данные уже пришли
+        view?.hideLoading()
         if nfts.isEmpty {
             view?.showEmptyState()
         } else {

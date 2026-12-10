@@ -4,9 +4,19 @@ import Kingfisher
 final class FavoriteNFTCell: UICollectionViewCell {
     static let identifier = "FavoriteNFTCell"
     
+    // MARK: - Constants
+    private enum Constants {
+        static let imageSize: CGFloat = 80
+        static let imageCornerRadius: CGFloat = 12
+        static let likeButtonSize: CGFloat = 30
+        static let textLeadingPadding: CGFloat = 12
+        static let starSize: CGFloat = 12
+    }
+    
+    // MARK: - UI Элементы
     private lazy var nftImageView: UIImageView = {
         let imageView = UIImageView()
-        imageView.layer.cornerRadius = 12
+        imageView.layer.cornerRadius = Constants.imageCornerRadius
         imageView.layer.masksToBounds = true
         imageView.backgroundColor = .systemGray6
         imageView.contentMode = .scaleAspectFill
@@ -14,7 +24,6 @@ final class FavoriteNFTCell: UICollectionViewCell {
         return imageView
     }()
     
-    // Сердечко поверх картинки
     private lazy var likeButton: UIButton = {
         let button = UIButton(type: .custom)
         let image = UIImage(named: "LikeButtonIconActive")?.withRenderingMode(.alwaysOriginal)
@@ -28,6 +37,7 @@ final class FavoriteNFTCell: UICollectionViewCell {
         stack.axis = .vertical
         stack.spacing = 4
         stack.alignment = .leading
+        stack.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         stack.translatesAutoresizingMaskIntoConstraints = false
         return stack
     }()
@@ -36,6 +46,9 @@ final class FavoriteNFTCell: UICollectionViewCell {
         let label = UILabel()
         label.font = UIFont(name: "SFProText-Bold", size: 17) ?? .systemFont(ofSize: 17, weight: .bold)
         label.textColor = UIColor(named: "YPBlack") ?? .black
+        label.numberOfLines = 1
+        label.lineBreakMode = .byTruncatingTail
+        label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         return label
     }()
     
@@ -50,9 +63,11 @@ final class FavoriteNFTCell: UICollectionViewCell {
         let label = UILabel()
         label.font = UIFont(name: "SFProText-Regular", size: 13) ?? .systemFont(ofSize: 13)
         label.textColor = UIColor(named: "YPBlack") ?? .black
+        label.setContentCompressionResistancePriority(.required, for: .horizontal)
         return label
     }()
     
+    // MARK: - Init
     override init(frame: CGRect) {
         super.init(frame: frame)
         setupUI()
@@ -62,6 +77,7 @@ final class FavoriteNFTCell: UICollectionViewCell {
         fatalError("init(coder:) has not been implemented")
     }
     
+    // MARK: - Setup UI
     private func setupUI() {
         contentView.addSubview(nftImageView)
         contentView.addSubview(likeButton)
@@ -74,20 +90,21 @@ final class FavoriteNFTCell: UICollectionViewCell {
         NSLayoutConstraint.activate([
             nftImageView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
             nftImageView.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),
-            nftImageView.widthAnchor.constraint(equalToConstant: 80),
-            nftImageView.heightAnchor.constraint(equalToConstant: 80),
+            nftImageView.widthAnchor.constraint(equalToConstant: Constants.imageSize),
+            nftImageView.heightAnchor.constraint(equalToConstant: Constants.imageSize),
             
             likeButton.topAnchor.constraint(equalTo: nftImageView.topAnchor),
             likeButton.trailingAnchor.constraint(equalTo: nftImageView.trailingAnchor),
-            likeButton.widthAnchor.constraint(equalToConstant: 30),
-            likeButton.heightAnchor.constraint(equalToConstant: 30),
+            likeButton.widthAnchor.constraint(equalToConstant: Constants.likeButtonSize),
+            likeButton.heightAnchor.constraint(equalToConstant: Constants.likeButtonSize),
             
-            infoStackView.leadingAnchor.constraint(equalTo: nftImageView.trailingAnchor, constant: 12),
+            infoStackView.leadingAnchor.constraint(equalTo: nftImageView.trailingAnchor, constant: Constants.textLeadingPadding),
             infoStackView.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),
             infoStackView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor)
         ])
     }
     
+    // MARK: - Configure
     func configure(with nft: Nft) {
         nameLabel.text = nft.name
         priceLabel.text = "\(nft.price) ETH"
@@ -104,8 +121,8 @@ final class FavoriteNFTCell: UICollectionViewCell {
             let starImageView = UIImageView()
             starImageView.contentMode = .scaleAspectFit
             starImageView.translatesAutoresizingMaskIntoConstraints = false
-            starImageView.widthAnchor.constraint(equalToConstant: 12).isActive = true
-            starImageView.heightAnchor.constraint(equalToConstant: 12).isActive = true
+            starImageView.widthAnchor.constraint(equalToConstant: Constants.starSize).isActive = true
+            starImageView.heightAnchor.constraint(equalToConstant: Constants.starSize).isActive = true
             
             if i <= rating {
                 starImageView.image = UIImage(named: "StarActive")

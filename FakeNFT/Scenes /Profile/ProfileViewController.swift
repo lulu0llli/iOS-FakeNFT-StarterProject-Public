@@ -4,7 +4,6 @@ import ProgressHUD
 final class ProfileViewController: UIViewController, ProfileViewProtocol {
     
     private let presenter: ProfilePresenterProtocol
-    
     private var currentProfile: Profile?
     
     private lazy var tableView: UITableView = {
@@ -24,7 +23,6 @@ final class ProfileViewController: UIViewController, ProfileViewProtocol {
         static let menuRowHeight: CGFloat = 54
     }
     
-    // MARK: - Init
     init(presenter: ProfilePresenterProtocol) {
         self.presenter = presenter
         super.init(nibName: nil, bundle: nil)
@@ -44,7 +42,6 @@ final class ProfileViewController: UIViewController, ProfileViewProtocol {
     }
     
     private func setupNavigationBar() {
-
         let editButton = UIBarButtonItem(
             image: UIImage(named: "EditProfileIcon")?.withRenderingMode(.alwaysTemplate),
             style: .plain,
@@ -61,6 +58,9 @@ final class ProfileViewController: UIViewController, ProfileViewProtocol {
     
     private func setupViews() {
         view.addSubview(tableView)
+        
+        let screenWidth = UIScreen.main.bounds.width
+        headerView.frame = CGRect(x: 0, y: 0, width: screenWidth, height: 250)
         tableView.tableHeaderView = headerView
     }
     
@@ -74,14 +74,17 @@ final class ProfileViewController: UIViewController, ProfileViewProtocol {
     }
     
     private func updateHeaderLayout() {
-        guard let header = tableView.tableHeaderView else { return }
+        guard let header = tableView.tableHeaderView, tableView.bounds.width > 0 else { return }
+        tableView.layoutIfNeeded()
+        
         let size = header.systemLayoutSizeFitting(
             CGSize(width: tableView.bounds.width, height: UIView.layoutFittingCompressedSize.height),
             withHorizontalFittingPriority: .required,
             verticalFittingPriority: .fittingSizeLevel
         )
-        if header.frame.height != size.height {
-            header.frame.size.height = size.height
+        
+        if header.frame.height != size.height || header.frame.width != tableView.bounds.width {
+            header.frame.size = size
             tableView.tableHeaderView = header
         }
     }
@@ -117,30 +120,23 @@ final class ProfileViewController: UIViewController, ProfileViewProtocol {
         editVC.onProfileUpdated = { [weak self] updatedProfile in
             self?.presenter.updateProfile(with: updatedProfile)
         }
-        
         navigationController?.pushViewController(editVC, animated: true)
     }
     
     func navigateToMyNfts(with nfts: [Nft]) {
-        let mockNfts = [
-            Nft(id: "1", name: "Lilo", images: [URL(string: "https://picsum.photos/200")!], rating: 3, price: 1.78, author: "John Doe"),
-            Nft(id: "2", name: "Spring", images: [URL(string: "https://picsum.photos/201")!], rating: 5, price: 0.8, author: "Jane Doe"),
-            Nft(id: "3", name: "April", images: [URL(string: "https://picsum.photos/202")!], rating: 4, price: 2.5, author: "Alice Smith")
-        ]
-        
-        let myNFTVC = MyNFTAssembly.assemble(with: mockNfts)
+        let myNFTVC = MyNFTAssembly.assemble(
+            with: nfts,
+            likes: currentProfile?.likes ?? [],
+            onLikeTapped: { [weak self] nftId in
+                self?.presenter.didTapLike(nftId: nftId)
+            }
+        )
         myNFTVC.hidesBottomBarWhenPushed = true
         navigationController?.pushViewController(myNFTVC, animated: true)
     }
     
-    func navigateToFavorites() {
-        // Моки для проверки верстки
-        let mockFavorites = [
-            Nft(id: "1", name: "Archie", images: [URL(string: "https://picsum.photos/id/1025/200")!], rating: 4, price: 1.78, author: "John Doe"),
-            Nft(id: "2", name: "Bella", images: [URL(string: "https://picsum.photos/id/1062/200")!], rating: 5, price: 0.8, author: "Jane Doe")
-        ]
-        
-        let favoritesVC = FavoriteNFTAssembly.assemble(with: mockFavorites)
+    func navigateToFavorites(with nfts: [Nft]) {
+        let favoritesVC = FavoriteNFTAssembly.assemble(with: nfts)
         favoritesVC.hidesBottomBarWhenPushed = true
         navigationController?.pushViewController(favoritesVC, animated: true)
     }

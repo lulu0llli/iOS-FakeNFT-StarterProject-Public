@@ -1,22 +1,24 @@
 import UIKit
 
-enum NftSortType: Int, CaseIterable {
-    case byPrice, byRating, byName
-    
-    var title: String {
-        switch self {
-        case .byPrice: return "По цене"
-        case .byRating: return "По рейтингу"
-        case .byName: return "По названию"
-        }
-    }
-}
-
 final class MyNFTViewController: UIViewController, MyNFTViewProtocol {
     
+    // MARK: - Constants
+    private enum Constants {
+        static let rowHeight: CGFloat = 140
+        static let sortButtonSize: CGFloat = 42
+        static let sortIconWidth: CGFloat = 21
+        static let sortIconHeight: CGFloat = 12.6
+    }
+    
+    // MARK: - Properties
     private let presenter: MyNFTPresenterProtocol
     private var nfts: [Nft] = []
     
+    // Массив лайков и замыкание для передачи нажатий
+    var likes: [String] = []
+    var onLikeTapped: ((String) -> Void)?
+    
+    // MARK: - UI Элементы
     private lazy var tableView: UITableView = {
         let tableView = UITableView()
         tableView.register(MyNFTCell.self, forCellReuseIdentifier: MyNFTCell.identifier)
@@ -29,7 +31,7 @@ final class MyNFTViewController: UIViewController, MyNFTViewProtocol {
     
     private lazy var emptyLabel: UILabel = {
         let label = UILabel()
-        label.text = "У вас пока нет NFT"
+        label.text = NSLocalizedString("Empty.myNFTs", comment: "У вас пока нет NFT")
         label.font = UIFont(name: "SFProText-Bold", size: 17) ?? .systemFont(ofSize: 17, weight: .bold)
         label.textColor = UIColor(named: "YPBlack") ?? .black
         label.isHidden = true
@@ -37,6 +39,7 @@ final class MyNFTViewController: UIViewController, MyNFTViewProtocol {
         return label
     }()
     
+    // MARK: - Init
     init(presenter: MyNFTPresenterProtocol) {
         self.presenter = presenter
         super.init(nibName: nil, bundle: nil)
@@ -46,6 +49,7 @@ final class MyNFTViewController: UIViewController, MyNFTViewProtocol {
         fatalError("init(coder:) has not been implemented")
     }
     
+    // MARK: - Жизненный цикл
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .systemBackground
@@ -56,8 +60,8 @@ final class MyNFTViewController: UIViewController, MyNFTViewProtocol {
         presenter.viewDidLoad()
     }
     
+    // MARK: - Setup UI
     private func setupNavigationBar() {
-        // Кастомная кнопка назад (черная стрелка)
         let backButton = UIBarButtonItem(
             image: UIImage(systemName: "chevron.backward"),
             style: .plain,
@@ -72,9 +76,8 @@ final class MyNFTViewController: UIViewController, MyNFTViewProtocol {
         let sortBarButtonItem = UIBarButtonItem(customView: sortButtonView)
         navigationItem.rightBarButtonItem = sortBarButtonItem
         
-        // Кастомный заголовок
         let titleLabel = UILabel()
-        titleLabel.text = "Мои NFT"
+        titleLabel.text = NSLocalizedString("Profile.myNFTs", comment: "Мои NFT")
         titleLabel.font = UIFont(name: "SFProText-Bold", size: 17) ?? .systemFont(ofSize: 17, weight: .bold)
         titleLabel.textColor = UIColor(named: "YPBlack") ?? .black
         titleLabel.textAlignment = .center
@@ -84,12 +87,11 @@ final class MyNFTViewController: UIViewController, MyNFTViewProtocol {
     private func makeSortButton() -> UIButton {
         let button = UIButton(type: .system)
         button.translatesAutoresizingMaskIntoConstraints = false
-        button.widthAnchor.constraint(equalToConstant: 42).isActive = true
-        button.heightAnchor.constraint(equalToConstant: 42).isActive = true
+        button.widthAnchor.constraint(equalToConstant: Constants.sortButtonSize).isActive = true
+        button.heightAnchor.constraint(equalToConstant: Constants.sortButtonSize).isActive = true
         button.addTarget(self, action: #selector(didTapSort), for: .touchUpInside)
         
         let iconView = UIImageView()
-     
         iconView.image = UIImage(named: "SortIcon")
         iconView.contentMode = .scaleAspectFit
         iconView.translatesAutoresizingMaskIntoConstraints = false
@@ -100,54 +102,11 @@ final class MyNFTViewController: UIViewController, MyNFTViewProtocol {
         NSLayoutConstraint.activate([
             iconView.centerXAnchor.constraint(equalTo: button.centerXAnchor),
             iconView.centerYAnchor.constraint(equalTo: button.centerYAnchor),
-            iconView.widthAnchor.constraint(equalToConstant: 21),
-            iconView.heightAnchor.constraint(equalToConstant: 12.6)
+            iconView.widthAnchor.constraint(equalToConstant: Constants.sortIconWidth),
+            iconView.heightAnchor.constraint(equalToConstant: Constants.sortIconHeight)
         ])
         
         return button
-    }
-    
-    @objc private func didTapBack() {
-        navigationController?.popViewController(animated: true)
-    }
-    
-    @objc private func didTapSort() {
-        let alert = UIAlertController(title: "Сортировка", message: nil, preferredStyle: .actionSheet)
-        
-        for sortType in NftSortType.allCases {
-            let action = UIAlertAction(title: sortType.title, style: .default) { [weak self] _ in
-                self?.applySorting(type: sortType)
-            }
-            alert.addAction(action)
-        }
-        
-        alert.addAction(UIAlertAction(title: "Отмена", style: .cancel))
-        
-        // Для iPad (чтобы не крашилось)
-        if let popover = alert.popoverPresentationController {
-            popover.barButtonItem = navigationItem.rightBarButtonItem
-        }
-        
-        present(alert, animated: true)
-    }
-    
-    private func applySorting(type: NftSortType) {
-        switch type {
-        case .byPrice:
-            // По убыванию цены
-            nfts.sort { $0.price > $1.price }
-        case .byRating:
-            // По убыванию рейтинга
-            nfts.sort { $0.rating > $1.rating }
-        case .byName:
-            // По алфавиту (по возрастанию)
-            nfts.sort { $0.name < $1.name }
-        }
-        
-        // Сохраняем выбранную сортировку (по желанию, можно добавить UserDefaults)
-        
-        // Обновляем таблицу
-        tableView.reloadData()
     }
     
     private func setupUI() {
@@ -163,6 +122,42 @@ final class MyNFTViewController: UIViewController, MyNFTViewProtocol {
             emptyLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             emptyLabel.centerYAnchor.constraint(equalTo: view.centerYAnchor)
         ])
+    }
+    
+    // MARK: - Actions
+    @objc private func didTapBack() {
+        navigationController?.popViewController(animated: true)
+    }
+    
+    @objc private func didTapSort() {
+        let alert = UIAlertController(title: NSLocalizedString("Sort.title", comment: "Сортировка"), message: nil, preferredStyle: .actionSheet)
+        
+        for sortType in NftSortType.allCases {
+            let action = UIAlertAction(title: sortType.title, style: .default) { [weak self] _ in
+                self?.applySorting(type: sortType)
+            }
+            alert.addAction(action)
+        }
+        
+        alert.addAction(UIAlertAction(title: NSLocalizedString("Sort.close", comment: "Отмена"), style: .cancel))
+        
+        if let popover = alert.popoverPresentationController {
+            popover.barButtonItem = navigationItem.rightBarButtonItem
+        }
+        
+        present(alert, animated: true)
+    }
+    
+    private func applySorting(type: NftSortType) {
+        switch type {
+        case .byPrice:
+            nfts.sort { $0.price > $1.price }
+        case .byRating:
+            nfts.sort { $0.rating > $1.rating }
+        case .byName:
+            nfts.sort { $0.name < $1.name }
+        }
+        tableView.reloadData()
     }
     
     // MARK: - MyNFTViewProtocol
@@ -188,11 +183,35 @@ extension MyNFTViewController: UITableViewDataSource {
         nfts.count
     }
     
+    // Настройка ячейки
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         guard let cell = tableView.dequeueReusableCell(withIdentifier: MyNFTCell.identifier, for: indexPath) as? MyNFTCell else {
             return UITableViewCell()
         }
-        cell.configure(with: nfts[indexPath.row])
+        
+        let nft = nfts[indexPath.row]
+        let isLiked = likes.contains(nft.id)
+        
+        cell.configure(with: nft, isLiked: isLiked)
+        
+        // Нажатие на сердечко
+        cell.onLikeTapped = { [weak self] in
+            guard let self = self else { return }
+            
+            // 1. Локально переключаем лайк (чтобы UI обновился мгновенно)
+            if let index = self.likes.firstIndex(of: nft.id) {
+                self.likes.remove(at: index)
+            } else {
+                self.likes.append(nft.id)
+            }
+            
+            // 2. Обновляем только эту ячейку
+            self.tableView.reloadRows(at: [indexPath], with: .none)
+            
+            // 3. Сообщаем презентеру, чтобы он отправил запрос на сервер
+            self.onLikeTapped?(nft.id)
+        }
+        
         cell.selectionStyle = .none
         return cell
     }
@@ -201,6 +220,6 @@ extension MyNFTViewController: UITableViewDataSource {
 // MARK: - UITableViewDelegate
 extension MyNFTViewController: UITableViewDelegate {
     func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
-        return 140 // Высота из макета
+        Constants.rowHeight
     }
 }

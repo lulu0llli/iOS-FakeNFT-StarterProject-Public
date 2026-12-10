@@ -2,15 +2,34 @@ import UIKit
 
 final class FavoriteNFTViewController: UIViewController, FavoriteNFTViewProtocol {
     
+    // MARK: - Constants
+    private enum Constants {
+        static let sortButtonSize: CGFloat = 42
+        static let sortIconWidth: CGFloat = 21
+        static let sortIconHeight: CGFloat = 12.6
+        
+        static let interitemSpacing: CGFloat = 12
+        static let lineSpacing: CGFloat = 12
+        static let sectionInset: CGFloat = 16
+        
+        static let itemHeight: CGFloat = 80
+    }
+    
+    // MARK: - Properties
     private let presenter: FavoriteNFTPresenterProtocol
     private var nfts: [Nft] = []
     
+    // MARK: - UI Элементы
     private lazy var collectionView: UICollectionView = {
         let layout = UICollectionViewFlowLayout()
-        // Отступы между ячейками 12, как в макете
-        layout.minimumInteritemSpacing = 12
-        layout.minimumLineSpacing = 12
-        layout.sectionInset = UIEdgeInsets(top: 16, left: 16, bottom: 16, right: 16)
+        layout.minimumInteritemSpacing = Constants.interitemSpacing
+        layout.minimumLineSpacing = Constants.lineSpacing
+        layout.sectionInset = UIEdgeInsets(
+            top: Constants.sectionInset,
+            left: Constants.sectionInset,
+            bottom: Constants.sectionInset,
+            right: Constants.sectionInset
+        )
         
         let collection = UICollectionView(frame: .zero, collectionViewLayout: layout)
         collection.register(FavoriteNFTCell.self, forCellWithReuseIdentifier: FavoriteNFTCell.identifier)
@@ -23,7 +42,7 @@ final class FavoriteNFTViewController: UIViewController, FavoriteNFTViewProtocol
     
     private lazy var emptyLabel: UILabel = {
         let label = UILabel()
-        label.text = "У Вас ещё нет избранных NFT"
+        label.text = NSLocalizedString("Empty.favoriteNFTs", comment: "У Вас ещё нет избранных NFT")
         label.font = UIFont(name: "SFProText-Bold", size: 17) ?? .systemFont(ofSize: 17, weight: .bold)
         label.textColor = UIColor(named: "YPBlack") ?? .black
         label.textAlignment = .center
@@ -32,6 +51,7 @@ final class FavoriteNFTViewController: UIViewController, FavoriteNFTViewProtocol
         return label
     }()
     
+    // MARK: - Init
     init(presenter: FavoriteNFTPresenterProtocol) {
         self.presenter = presenter
         super.init(nibName: nil, bundle: nil)
@@ -41,6 +61,7 @@ final class FavoriteNFTViewController: UIViewController, FavoriteNFTViewProtocol
         fatalError("init(coder:) has not been implemented")
     }
     
+    // MARK: - Жизненный цикл
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .systemBackground
@@ -51,6 +72,7 @@ final class FavoriteNFTViewController: UIViewController, FavoriteNFTViewProtocol
         presenter.viewDidLoad()
     }
     
+    // MARK: - Setup UI
     private func setupNavigationBar() {
         let backButton = UIBarButtonItem(
             image: UIImage(systemName: "chevron.backward"),
@@ -63,15 +85,40 @@ final class FavoriteNFTViewController: UIViewController, FavoriteNFTViewProtocol
         navigationItem.hidesBackButton = true
         
         let titleLabel = UILabel()
-        titleLabel.text = "Избранные NFT"
+        titleLabel.text = NSLocalizedString("Profile.favoriteNFTs", comment: "Избранные NFT")
         titleLabel.font = UIFont(name: "SFProText-Bold", size: 17) ?? .systemFont(ofSize: 17, weight: .bold)
         titleLabel.textColor = UIColor(named: "YPBlack") ?? .black
         titleLabel.textAlignment = .center
         navigationItem.titleView = titleLabel
+        
+        let sortButtonView = makeSortButton()
+        let sortBarButtonItem = UIBarButtonItem(customView: sortButtonView)
+        navigationItem.rightBarButtonItem = sortBarButtonItem
     }
     
-    @objc private func didTapBack() {
-        navigationController?.popViewController(animated: true)
+    private func makeSortButton() -> UIButton {
+        let button = UIButton(type: .system)
+        button.translatesAutoresizingMaskIntoConstraints = false
+        button.widthAnchor.constraint(equalToConstant: Constants.sortButtonSize).isActive = true
+        button.heightAnchor.constraint(equalToConstant: Constants.sortButtonSize).isActive = true
+        button.addTarget(self, action: #selector(didTapSort), for: .touchUpInside)
+        
+        let iconView = UIImageView()
+        iconView.image = UIImage(named: "SortIcon")
+        iconView.contentMode = .scaleAspectFit
+        iconView.translatesAutoresizingMaskIntoConstraints = false
+        iconView.isUserInteractionEnabled = false
+        
+        button.addSubview(iconView)
+        
+        NSLayoutConstraint.activate([
+            iconView.centerXAnchor.constraint(equalTo: button.centerXAnchor),
+            iconView.centerYAnchor.constraint(equalTo: button.centerYAnchor),
+            iconView.widthAnchor.constraint(equalToConstant: Constants.sortIconWidth),
+            iconView.heightAnchor.constraint(equalToConstant: Constants.sortIconHeight)
+        ])
+        
+        return button
     }
     
     private func setupUI() {
@@ -87,6 +134,42 @@ final class FavoriteNFTViewController: UIViewController, FavoriteNFTViewProtocol
             emptyLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             emptyLabel.centerYAnchor.constraint(equalTo: view.centerYAnchor)
         ])
+    }
+    
+    // MARK: - Actions
+    @objc private func didTapSort() {
+        let alert = UIAlertController(title: NSLocalizedString("Sort.title", comment: "Сортировка"), message: nil, preferredStyle: .actionSheet)
+        
+        for sortType in NftSortType.allCases {
+            let action = UIAlertAction(title: sortType.title, style: .default) { [weak self] _ in
+                self?.applySorting(type: sortType)
+            }
+            alert.addAction(action)
+        }
+        
+        alert.addAction(UIAlertAction(title: NSLocalizedString("Sort.close", comment: "Закрыть"), style: .cancel))
+        
+        if let popover = alert.popoverPresentationController {
+            popover.barButtonItem = navigationItem.rightBarButtonItem
+        }
+        
+        present(alert, animated: true)
+    }
+    
+    private func applySorting(type: NftSortType) {
+        switch type {
+        case .byPrice:
+            nfts.sort { $0.price > $1.price }
+        case .byRating:
+            nfts.sort { $0.rating > $1.rating }
+        case .byName:
+            nfts.sort { $0.name < $1.name }
+        }
+        collectionView.reloadData()
+    }
+    
+    @objc private func didTapBack() {
+        navigationController?.popViewController(animated: true)
     }
     
     // MARK: - View Protocol
@@ -124,10 +207,10 @@ extension FavoriteNFTViewController: UICollectionViewDataSource {
 // MARK: - UICollectionViewDelegateFlowLayout
 extension FavoriteNFTViewController: UICollectionViewDelegateFlowLayout {
     func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, sizeForItemAt indexPath: IndexPath) -> CGSize {
-        // Высчитываем ширину: (ширина экрана - отступы 16 слева + 16 справа - 12 между ячейками) / 2
-        let padding: CGFloat = 16 + 16 + 12
+        // Высчитываем ширину с помощью констант
+        let padding = Constants.sectionInset + Constants.sectionInset + Constants.interitemSpacing
         let availableWidth = view.bounds.width - padding
         let width = availableWidth / 2
-        return CGSize(width: width, height: 80) // Высота из макета
+        return CGSize(width: width, height: Constants.itemHeight)
     }
 }
