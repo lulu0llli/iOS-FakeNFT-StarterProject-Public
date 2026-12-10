@@ -4,7 +4,6 @@ import ProgressHUD
 final class ProfileViewController: UIViewController, ProfileViewProtocol {
     
     private let presenter: ProfilePresenterProtocol
-    
     private var currentProfile: Profile?
     
     private lazy var tableView: UITableView = {
@@ -24,7 +23,6 @@ final class ProfileViewController: UIViewController, ProfileViewProtocol {
         static let menuRowHeight: CGFloat = 54
     }
     
-    // MARK: - Init
     init(presenter: ProfilePresenterProtocol) {
         self.presenter = presenter
         super.init(nibName: nil, bundle: nil)
@@ -44,11 +42,8 @@ final class ProfileViewController: UIViewController, ProfileViewProtocol {
     }
     
     private func setupNavigationBar() {
-        let config = UIImage.SymbolConfiguration(pointSize: 24, weight: .regular)
-        let editImage = UIImage(systemName: "square.and.pencil", withConfiguration: config)
-        
         let editButton = UIBarButtonItem(
-            image: editImage,
+            image: UIImage(named: "EditProfileIcon")?.withRenderingMode(.alwaysTemplate),
             style: .plain,
             target: self,
             action: #selector(didTapEditButton)
@@ -63,6 +58,9 @@ final class ProfileViewController: UIViewController, ProfileViewProtocol {
     
     private func setupViews() {
         view.addSubview(tableView)
+        
+        let screenWidth = UIScreen.main.bounds.width
+        headerView.frame = CGRect(x: 0, y: 0, width: screenWidth, height: 250)
         tableView.tableHeaderView = headerView
     }
     
@@ -76,14 +74,17 @@ final class ProfileViewController: UIViewController, ProfileViewProtocol {
     }
     
     private func updateHeaderLayout() {
-        guard let header = tableView.tableHeaderView else { return }
+        guard let header = tableView.tableHeaderView, tableView.bounds.width > 0 else { return }
+        tableView.layoutIfNeeded()
+        
         let size = header.systemLayoutSizeFitting(
             CGSize(width: tableView.bounds.width, height: UIView.layoutFittingCompressedSize.height),
             withHorizontalFittingPriority: .required,
             verticalFittingPriority: .fittingSizeLevel
         )
-        if header.frame.height != size.height {
-            header.frame.size.height = size.height
+        
+        if header.frame.height != size.height || header.frame.width != tableView.bounds.width {
+            header.frame.size = size
             tableView.tableHeaderView = header
         }
     }
@@ -119,18 +120,23 @@ final class ProfileViewController: UIViewController, ProfileViewProtocol {
         editVC.onProfileUpdated = { [weak self] updatedProfile in
             self?.presenter.updateProfile(with: updatedProfile)
         }
-        
         navigationController?.pushViewController(editVC, animated: true)
     }
     
-    func navigateToMyNFTs() {
-        let myNFTVC = MyNFTViewController()
+    func navigateToMyNfts(with nfts: [Nft]) {
+        let myNFTVC = MyNFTAssembly.assemble(
+            with: nfts,
+            likes: currentProfile?.likes ?? [],
+            onLikeTapped: { [weak self] nftId in
+                self?.presenter.didTapLike(nftId: nftId)
+            }
+        )
         myNFTVC.hidesBottomBarWhenPushed = true
         navigationController?.pushViewController(myNFTVC, animated: true)
     }
     
-    func navigateToFavorites() {
-        let favoritesVC = FavoriteNFTViewController()
+    func navigateToFavorites(with nfts: [Nft]) {
+        let favoritesVC = FavoriteNFTAssembly.assemble(with: nfts)
         favoritesVC.hidesBottomBarWhenPushed = true
         navigationController?.pushViewController(favoritesVC, animated: true)
     }
