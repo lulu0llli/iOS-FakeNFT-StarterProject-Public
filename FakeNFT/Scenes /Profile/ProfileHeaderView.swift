@@ -104,10 +104,27 @@ final class ProfileHeaderView: UIView {
         
         websiteButton.setTitle(profile.website, for: .normal)
         
+        // Загружаем аватарку
+        let placeholder = UIImage(systemName: "person.crop.circle.fill")?.withTintColor(.systemGray3, renderingMode: .alwaysOriginal)
+        avatarImageView.image = placeholder // Ставим заглушку по умолчанию
+        
         if let urlString = profile.avatar.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed),
            let url = URL(string: urlString) {
-            let placeholder = UIImage(systemName: "person.crop.circle.fill")?.withTintColor(.systemGray3, renderingMode: .alwaysOriginal)
-            avatarImageView.kf.setImage(with: url, placeholder: placeholder, options: [.transition(.fade(0.2))])
+            
+            avatarImageView.kf.setImage(
+                with: url,
+                placeholder: placeholder,
+                options: [.transition(.fade(0.2))]
+            ) { [weak self] result in
+                // Если произошла ошибка (битая ссылка, нет сети), оставляем заглушку
+                switch result {
+                case .success(let image):
+                    self?.avatarImageView.image = image.image
+                case .failure(let error):
+                    print("⚠️ Не удалось загрузить аватарку: \(error.localizedDescription)")
+                    self?.avatarImageView.image = placeholder
+                }
+            }
         }
     }
 }

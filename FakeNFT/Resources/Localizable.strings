@@ -7,3 +7,12 @@
 "Tab.profile" = "Профиль";
 "Profile.myNFTs" = "Мои NFT";
 "Profile.favoriteNFTs" = "Избранные NFT";
+"Profile.myNFTs" = "Мои NFT";
+"Profile.favoriteNFTs" = "Избранные NFT";
+"Sort.title" = "Сортировка";
+"Sort.byPrice" = "По цене";
+"Sort.byRating" = "По рейтингу";
+"Sort.byName" = "По названию";
+"Sort.close" = "Закрыть";
+"Empty.myNFTs" = "У вас пока нет NFT";
+"Empty.favoriteNFTs" = "У Вас ещё нет избранных NFT";
