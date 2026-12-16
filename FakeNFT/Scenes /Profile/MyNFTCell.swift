@@ -106,6 +106,16 @@ final class MyNFTCell: UITableViewCell {
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
+    override func prepareForReuse() {
+        super.prepareForReuse()
+        nftImageView.image = nil
+        nameLabel.text = nil
+        authorLabel.attributedText = nil
+        priceValueLabel.text = nil
+        starsStackView.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        likeButton.setImage(nil, for: .normal)
+        onLikeTapped = nil
+    }
     
     // MARK: - Setup UI
     private func setupUI() {

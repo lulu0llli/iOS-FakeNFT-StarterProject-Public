@@ -2,24 +2,24 @@ import UIKit
 
 final class FavoriteNFTViewController: UIViewController, FavoriteNFTViewProtocol {
     
-    // MARK: - Constants
     private enum Constants {
         static let sortButtonSize: CGFloat = 42
         static let sortIconWidth: CGFloat = 21
         static let sortIconHeight: CGFloat = 12.6
-        
         static let interitemSpacing: CGFloat = 12
         static let lineSpacing: CGFloat = 12
         static let sectionInset: CGFloat = 16
-        
         static let itemHeight: CGFloat = 80
     }
     
-    // MARK: - Properties
+    private enum UserDefaultsKeys {
+        static let sortType = "favoriteNFTSortType"
+    }
+    
     private let presenter: FavoriteNFTPresenterProtocol
     private var nfts: [Nft] = []
+    private var currentSortType: NftSortType = .byRating
     
-    // MARK: - UI Элементы
     private lazy var collectionView: UICollectionView = {
         let layout = UICollectionViewFlowLayout()
         layout.minimumInteritemSpacing = Constants.interitemSpacing
@@ -51,7 +51,6 @@ final class FavoriteNFTViewController: UIViewController, FavoriteNFTViewProtocol
         return label
     }()
     
-    // MARK: - Init
     init(presenter: FavoriteNFTPresenterProtocol) {
         self.presenter = presenter
         super.init(nibName: nil, bundle: nil)
@@ -61,10 +60,14 @@ final class FavoriteNFTViewController: UIViewController, FavoriteNFTViewProtocol
         fatalError("init(coder:) has not been implemented")
     }
     
-    // MARK: - Жизненный цикл
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .systemBackground
+        
+        if let savedRaw = UserDefaults.standard.value(forKey: UserDefaultsKeys.sortType) as? Int,
+           let savedType = NftSortType(rawValue: savedRaw) {
+            currentSortType = savedType
+        }
         
         hidesBottomBarWhenPushed = true
         setupNavigationBar()
@@ -72,7 +75,6 @@ final class FavoriteNFTViewController: UIViewController, FavoriteNFTViewProtocol
         presenter.viewDidLoad()
     }
     
-    // MARK: - Setup UI
     private func setupNavigationBar() {
         let backButton = UIBarButtonItem(
             image: UIImage(systemName: "chevron.backward"),
@@ -136,7 +138,6 @@ final class FavoriteNFTViewController: UIViewController, FavoriteNFTViewProtocol
         ])
     }
     
-    // MARK: - Actions
     @objc private func didTapSort() {
         let alert = UIAlertController(title: NSLocalizedString("Sort.title", comment: "Сортировка"), message: nil, preferredStyle: .actionSheet)
         
@@ -157,6 +158,9 @@ final class FavoriteNFTViewController: UIViewController, FavoriteNFTViewProtocol
     }
     
     private func applySorting(type: NftSortType) {
+        currentSortType = type
+        UserDefaults.standard.set(type.rawValue, forKey: UserDefaultsKeys.sortType)
+        
         switch type {
         case .byPrice:
             nfts.sort { $0.price > $1.price }
@@ -180,7 +184,7 @@ final class FavoriteNFTViewController: UIViewController, FavoriteNFTViewProtocol
         self.nfts = nfts
         collectionView.isHidden = false
         emptyLabel.isHidden = true
-        collectionView.reloadData()
+        applySorting(type: currentSortType)
     }
     
     func showEmptyState() {
@@ -207,7 +211,6 @@ extension FavoriteNFTViewController: UICollectionViewDataSource {
 // MARK: - UICollectionViewDelegateFlowLayout
 extension FavoriteNFTViewController: UICollectionViewDelegateFlowLayout {
     func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, sizeForItemAt indexPath: IndexPath) -> CGSize {
-        // Высчитываем ширину с помощью констант
         let padding = Constants.sectionInset + Constants.sectionInset + Constants.interitemSpacing
         let availableWidth = view.bounds.width - padding
         let width = availableWidth / 2
