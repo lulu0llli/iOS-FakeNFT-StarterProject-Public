@@ -20,6 +20,10 @@ final class FavoriteNFTViewController: UIViewController, FavoriteNFTViewProtocol
     private var nfts: [Nft] = []
     private var currentSortType: NftSortType = .byRating
     
+    // Лайки и замыкание для удаления
+    private var likes: [String]
+    private let onUnlikeTapped: (String) -> Void
+    
     private lazy var collectionView: UICollectionView = {
         let layout = UICollectionViewFlowLayout()
         layout.minimumInteritemSpacing = Constants.interitemSpacing
@@ -51,8 +55,13 @@ final class FavoriteNFTViewController: UIViewController, FavoriteNFTViewProtocol
         return label
     }()
     
-    init(presenter: FavoriteNFTPresenterProtocol) {
+    // Инициализатор с likes и onUnlikeTapped
+    init(presenter: FavoriteNFTPresenterProtocol,
+         likes: [String],
+         onUnlikeTapped: @escaping (String) -> Void) {
         self.presenter = presenter
+        self.likes = likes
+        self.onUnlikeTapped = onUnlikeTapped
         super.init(nibName: nil, bundle: nil)
     }
     
@@ -199,11 +208,34 @@ extension FavoriteNFTViewController: UICollectionViewDataSource {
         nfts.count
     }
     
+    // Обратотка нажатия на сердечко
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
         guard let cell = collectionView.dequeueReusableCell(withReuseIdentifier: FavoriteNFTCell.identifier, for: indexPath) as? FavoriteNFTCell else {
             return UICollectionViewCell()
         }
-        cell.configure(with: nfts[indexPath.item])
+        
+        let nft = nfts[indexPath.item]
+        cell.configure(with: nft)
+        
+        cell.onLikeTapped = { [weak self] in
+            guard let self else { return }
+            
+            // 1. Обновляем данные
+            self.nfts.removeAll { $0.id == nft.id }
+            self.likes.removeAll { $0 == nft.id }
+            
+            // 2. Перезагружаем коллекцию (просто и безопасно)
+            self.collectionView.reloadData()
+            
+            // 3. Если пусто — показываем заглушку
+            if self.nfts.isEmpty {
+                self.showEmptyState()
+            }
+            
+            // 4. Сообщаем наверх (PUT-запрос)
+            self.onUnlikeTapped(nft.id)
+        }
+        
         return cell
     }
 }

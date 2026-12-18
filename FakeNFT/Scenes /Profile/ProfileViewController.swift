@@ -1,5 +1,6 @@
 import UIKit
 import ProgressHUD
+import WebKit
 
 final class ProfileViewController: UIViewController, ProfileViewProtocol {
     
@@ -74,6 +75,7 @@ final class ProfileViewController: UIViewController, ProfileViewProtocol {
     }
     
     private func updateHeaderLayout() {
+        guard view.window != nil else { return }
         guard let header = tableView.tableHeaderView, tableView.bounds.width > 0 else { return }
         tableView.layoutIfNeeded()
         
@@ -110,7 +112,20 @@ final class ProfileViewController: UIViewController, ProfileViewProtocol {
         DispatchQueue.main.async {
             let alert = UIAlertController(title: "Ошибка", message: message, preferredStyle: .alert)
             alert.addAction(UIAlertAction(title: "ОК", style: .default))
-            self.present(alert, animated: true)
+            
+            guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+                  let keyWindow = windowScene.windows.first(where: { $0.isKeyWindow }) ?? windowScene.windows.first,
+                  let rootVC = keyWindow.rootViewController else { return }
+            
+            var topVC = rootVC
+            while let presented = topVC.presentedViewController {
+                topVC = presented
+            }
+            if let nav = topVC as? UINavigationController, let visible = nav.visibleViewController {
+                topVC = visible
+            }
+            
+            topVC.present(alert, animated: true)
         }
     }
     
@@ -136,9 +151,23 @@ final class ProfileViewController: UIViewController, ProfileViewProtocol {
     }
     
     func navigateToFavorites(with nfts: [Nft]) {
-        let favoritesVC = FavoriteNFTAssembly.assemble(with: nfts)
+        let favoritesVC = FavoriteNFTAssembly.assemble(
+            with: nfts,
+            likes: currentProfile?.likes ?? [],
+            onUnlikeTapped: { [weak self] nftId in
+                self?.presenter.didTapLike(nftId: nftId)
+            }
+        )
         favoritesVC.hidesBottomBarWhenPushed = true
         navigationController?.pushViewController(favoritesVC, animated: true)
+    }
+    
+    func showWebsite(urlString: String?) {
+        guard let urlString, let url = URL(string: urlString) else { return }
+        
+        let webVC = WebViewController(url: url)
+        let navController = UINavigationController(rootViewController: webVC)
+        present(navController, animated: true)
     }
 }
 

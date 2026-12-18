@@ -8,6 +8,7 @@ protocol ProfileViewProtocol: AnyObject {
     func showEditScreen(with profile: Profile)
     func navigateToMyNfts(with nfts: [Nft])
     func navigateToFavorites(with nfts: [Nft])
+    func showWebsite(urlString: String?)
 }
 
 protocol ProfilePresenterProtocol: AnyObject {

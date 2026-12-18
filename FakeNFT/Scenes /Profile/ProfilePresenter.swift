@@ -92,17 +92,15 @@ final class ProfilePresenter: ProfilePresenterProtocol {
     
     // МЕТОД ДЛЯ ЛАЙКОВ
     func didTapLike(nftId: String) {
-        guard var profile = currentProfile else { return }
+        guard let profile = currentProfile else { return }
         var newLikes = profile.likes
         
-        // 1. Переключаем лайк локально
         if let index = newLikes.firstIndex(of: nftId) {
             newLikes.remove(at: index)
         } else {
             newLikes.append(nftId)
         }
         
-        // 2. Обновляем UI
         let updatedProfile = Profile(
             id: profile.id,
             name: profile.name,
@@ -115,22 +113,31 @@ final class ProfilePresenter: ProfilePresenterProtocol {
         self.currentProfile = updatedProfile
         self.view?.showProfile(updatedProfile)
         
-        // 3. Отправляем PUT-запрос на сервер
+        // Сервер не принимает пустой массив likes (406), поэтому не отправляем PUT
+        if newLikes.isEmpty {
+            print("⚠️ likes пустой — пропускаем PUT, чтобы не получить 406")
+            return
+        }
+        
         let dto = UpdateProfileDto(likes: newLikes)
         let request = UpdateProfileRequest(dto: dto)
         
-        networkClient.send(request: request, type: Profile.self) { result in
+        networkClient.send(request: request, type: Profile.self) { [weak self] result in
+            guard let self else { return }
             switch result {
             case .success:
                 print("✅ Лайк успешно обновлен на сервере")
             case .failure(let error):
                 print("⚠️ Ошибка обновления лайка на сервере: \(error)")
+                self.currentProfile = profile
+                self.view?.showProfile(profile)
+                self.view?.showError(message: "Не удалось обновить лайк. Попробуйте позже.")
             }
         }
     }
     
     func didTapWebsite(urlString: String?) {
-        print("Нажата ссылка на сайт: \(urlString ?? "нет ссылки")")
+        view?.showWebsite(urlString: urlString)
     }
     
     func updateProfile(with newProfile: Profile) {

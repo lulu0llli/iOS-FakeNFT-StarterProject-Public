@@ -4,6 +4,8 @@ import Kingfisher
 final class FavoriteNFTCell: UICollectionViewCell {
     static let identifier = "FavoriteNFTCell"
     
+    var onLikeTapped: (() -> Void)?
+    
     // MARK: - Constants
     private enum Constants {
         static let imageSize: CGFloat = 80
@@ -11,6 +13,7 @@ final class FavoriteNFTCell: UICollectionViewCell {
         static let likeButtonSize: CGFloat = 30
         static let textLeadingPadding: CGFloat = 12
         static let starSize: CGFloat = 12
+        static let stackSpacing: CGFloat = 4
     }
     
     // MARK: - UI Элементы
@@ -29,13 +32,14 @@ final class FavoriteNFTCell: UICollectionViewCell {
         let image = UIImage(named: "LikeButtonIconActive")?.withRenderingMode(.alwaysOriginal)
         button.setImage(image, for: .normal)
         button.translatesAutoresizingMaskIntoConstraints = false
+        button.addTarget(self, action: #selector(didTapLike), for: .touchUpInside)
         return button
     }()
     
     private lazy var infoStackView: UIStackView = {
         let stack = UIStackView()
         stack.axis = .vertical
-        stack.spacing = 4
+        stack.spacing = Constants.stackSpacing
         stack.alignment = .leading
         stack.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         stack.translatesAutoresizingMaskIntoConstraints = false
@@ -77,6 +81,15 @@ final class FavoriteNFTCell: UICollectionViewCell {
         fatalError("init(coder:) has not been implemented")
     }
     
+    override func prepareForReuse() {
+        super.prepareForReuse()
+        nftImageView.image = nil
+        nameLabel.text = nil
+        priceLabel.text = nil
+        starsStackView.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        onLikeTapped = nil
+    }
+    
     // MARK: - Setup UI
     private func setupUI() {
         contentView.addSubview(nftImageView)
@@ -112,7 +125,13 @@ final class FavoriteNFTCell: UICollectionViewCell {
         
         if let url = nft.images.first {
             nftImageView.kf.setImage(with: url)
+        } else {
+            nftImageView.image = nil
         }
+    }
+    
+    @objc private func didTapLike() {
+        onLikeTapped?()
     }
     
     private func setupStars(rating: Int) {
