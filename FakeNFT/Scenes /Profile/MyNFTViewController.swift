@@ -2,7 +2,6 @@ import UIKit
 
 final class MyNFTViewController: UIViewController, MyNFTViewProtocol {
     
-    // MARK: - Constants
     private enum Constants {
         static let rowHeight: CGFloat = 140
         static let sortButtonSize: CGFloat = 42
@@ -10,15 +9,16 @@ final class MyNFTViewController: UIViewController, MyNFTViewProtocol {
         static let sortIconHeight: CGFloat = 12.6
     }
     
-    // MARK: - Properties
+    private enum UserDefaultsKeys {
+        static let sortType = "myNFTSortType"
+    }
+    
     private let presenter: MyNFTPresenterProtocol
     private var nfts: [Nft] = []
+    private var likes: [String]
+    private let onLikeTapped: ((String) -> Void)?
+    private var currentSortType: NftSortType = .byRating
     
-    // Массив лайков и замыкание для передачи нажатий
-    var likes: [String] = []
-    var onLikeTapped: ((String) -> Void)?
-    
-    // MARK: - UI Элементы
     private lazy var tableView: UITableView = {
         let tableView = UITableView()
         tableView.register(MyNFTCell.self, forCellReuseIdentifier: MyNFTCell.identifier)
@@ -39,9 +39,12 @@ final class MyNFTViewController: UIViewController, MyNFTViewProtocol {
         return label
     }()
     
-    // MARK: - Init
-    init(presenter: MyNFTPresenterProtocol) {
+    init(presenter: MyNFTPresenterProtocol,
+         likes: [String],
+         onLikeTapped: @escaping (String) -> Void) {
         self.presenter = presenter
+        self.likes = likes
+        self.onLikeTapped = onLikeTapped
         super.init(nibName: nil, bundle: nil)
     }
     
@@ -49,10 +52,14 @@ final class MyNFTViewController: UIViewController, MyNFTViewProtocol {
         fatalError("init(coder:) has not been implemented")
     }
     
-    // MARK: - Жизненный цикл
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .systemBackground
+        
+        if let savedRaw = UserDefaults.standard.value(forKey: UserDefaultsKeys.sortType) as? Int,
+           let savedType = NftSortType(rawValue: savedRaw) {
+            currentSortType = savedType
+        }
         
         hidesBottomBarWhenPushed = true
         setupNavigationBar()
@@ -60,7 +67,6 @@ final class MyNFTViewController: UIViewController, MyNFTViewProtocol {
         presenter.viewDidLoad()
     }
     
-    // MARK: - Setup UI
     private func setupNavigationBar() {
         let backButton = UIBarButtonItem(
             image: UIImage(systemName: "chevron.backward"),
@@ -124,7 +130,6 @@ final class MyNFTViewController: UIViewController, MyNFTViewProtocol {
         ])
     }
     
-    // MARK: - Actions
     @objc private func didTapBack() {
         navigationController?.popViewController(animated: true)
     }
@@ -149,6 +154,9 @@ final class MyNFTViewController: UIViewController, MyNFTViewProtocol {
     }
     
     private func applySorting(type: NftSortType) {
+        currentSortType = type
+        UserDefaults.standard.set(type.rawValue, forKey: UserDefaultsKeys.sortType)
+        
         switch type {
         case .byPrice:
             nfts.sort { $0.price > $1.price }
@@ -168,7 +176,7 @@ final class MyNFTViewController: UIViewController, MyNFTViewProtocol {
         self.nfts = nfts
         tableView.isHidden = false
         emptyLabel.isHidden = true
-        tableView.reloadData()
+        applySorting(type: currentSortType)
     }
     
     func showEmptyState() {
@@ -183,7 +191,6 @@ extension MyNFTViewController: UITableViewDataSource {
         nfts.count
     }
     
-    // Настройка ячейки
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         guard let cell = tableView.dequeueReusableCell(withIdentifier: MyNFTCell.identifier, for: indexPath) as? MyNFTCell else {
             return UITableViewCell()
@@ -194,21 +201,16 @@ extension MyNFTViewController: UITableViewDataSource {
         
         cell.configure(with: nft, isLiked: isLiked)
         
-        // Нажатие на сердечко
         cell.onLikeTapped = { [weak self] in
-            guard let self = self else { return }
+            guard let self else { return }
             
-            // 1. Локально переключаем лайк (чтобы UI обновился мгновенно)
             if let index = self.likes.firstIndex(of: nft.id) {
                 self.likes.remove(at: index)
             } else {
                 self.likes.append(nft.id)
             }
             
-            // 2. Обновляем только эту ячейку
             self.tableView.reloadRows(at: [indexPath], with: .none)
-            
-            // 3. Сообщаем презентеру, чтобы он отправил запрос на сервер
             self.onLikeTapped?(nft.id)
         }
         

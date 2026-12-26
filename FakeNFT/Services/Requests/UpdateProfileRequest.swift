@@ -12,7 +12,9 @@ struct UpdateProfileDto: Dto {
     let likes: [String]
     
     func asDictionary() -> [String: String] {
-        // Отправляем лайки в виде строки через запятую (как ожидает form-urlencoded)
+        if likes.isEmpty {
+            return ["likes": "[]"]
+        }
         return ["likes": likes.joined(separator: ",")]
     }
 }

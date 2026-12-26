@@ -1,11 +1,12 @@
+import Foundation
+
 final class MyNFTPresenter: MyNFTPresenterProtocol {
+    
     weak var view: MyNFTViewProtocol?
     private let nfts: [Nft]
-    private let likes: [String]
     
-    init(nfts: [Nft], likes: [String]) {
+    init(nfts: [Nft]) {
         self.nfts = nfts
-        self.likes = likes
     }
     
     func viewDidLoad() {
